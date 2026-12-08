@@ -1,0 +1,93 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 22 for compilation
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+
+      - name: Set up Oracle JDK 25 for the Gradle daemon
+        uses: actions/setup-java@v4
+        with:
+          distribution: oracle
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
+
+      - name: Sign release APK
+        id: sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          set -e
+          UNSIGNED_APK=$(find app/build/outputs/apk/release -maxdepth 2 -name '*.apk' | head -1)
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "No release APK found." >&2
+            exit 1
+          fi
+
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts || echo "unversioned")
+          OUT_NAME="baseuspods-${VERSION_NAME}-release.apk"
+
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > /tmp/keystore.jks
+            "${BUILD_TOOLS}zipalign" -f 4 "$UNSIGNED_APK" "./$OUT_NAME"
+            "${BUILD_TOOLS}apksigner" sign \
+              --ks /tmp/keystore.jks \
+              --ks-key-alias "${{ secrets.ALIAS }}" \
+              --ks-pass "pass:${{ secrets.KEYSTORE_PASSWORD }}" \
+              --key-pass "pass:${{ secrets.KEY_PASSWORD }}" \
+              "./$OUT_NAME"
+            rm /tmp/keystore.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            # Generate an ad-hoc signing key so the APK is directly installable on Android
+            keytool -genkeypair -v -keystore /tmp/adhoc.jks -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias baseuspods -storepass baseuspods -keypass baseuspods \
+              -dname "CN=baseuspods, OU=CI, O=baseuspods, L=CN, ST=CN, C=CN"
+            "${BUILD_TOOLS}zipalign" -f 4 "$UNSIGNED_APK" "./$OUT_NAME"
+            "${BUILD_TOOLS}apksigner" sign \
+              --ks /tmp/adhoc.jks \
+              --ks-key-alias baseuspods \
+              --ks-pass pass:baseuspods \
+              --key-pass pass:baseuspods \
+              "./$OUT_NAME"
+            rm /tmp/adhoc.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "apk=$OUT_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.sign.outputs.apk }}
+          path: ./${{ steps.sign.outputs.apk }}
+          archive: false
+          if-no-files-found: error

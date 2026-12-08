@@ -16,6 +16,7 @@
       ],
       "function": {
         "batteryInfo": 1,
+        "gameMode": 0,
         "multiDevicesConnect": 1,
         "findDevice": 1,
         "equalizer": 4,

@@ -1125,12 +1125,9 @@ object RfcommController {
         if (left == null && right == null && caseLvl == null) return
         handleBatteryChanged(
             BatteryParser.BatteryResult(
-                leftBattery = left,
-                leftCharging = lastBaseusLeftCharging,
-                rightBattery = right,
-                rightCharging = lastBaseusRightCharging,
-                caseBattery = caseLvl,
-                caseCharging = lastBaseusCaseCharging,
+                left = left?.let { BatteryParser.BatteryInfo(it, lastBaseusLeftCharging) },
+                right = right?.let { BatteryParser.BatteryInfo(it, lastBaseusRightCharging) },
+                case = caseLvl?.let { BatteryParser.BatteryInfo(it, lastBaseusCaseCharging) },
             )
         )
     }

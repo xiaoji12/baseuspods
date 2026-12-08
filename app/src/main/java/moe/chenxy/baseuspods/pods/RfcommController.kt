@@ -496,8 +496,8 @@ object RfcommController {
         val values = MutableList(16) { "" }
         values[0] = miuiBatteryValue(battery?.left)
         values[1] = miuiBatteryValue(battery?.right)
-        values[2] = miuiBatteryValue(battery?.case)
-        values[7] = miuiAncLevel(anc, transparencyVocalEnhancement)
+        values[2] = "255"
+        values[7] = "0000"
         values[8] = "true"
         values[11] = "00"
         values[13] = "00"
@@ -538,25 +538,9 @@ object RfcommController {
             result.right != null,
             0
         )
-        val case = if (result.case != null) {
-            lastKnownCaseBattery = result.case.level
-            lastKnownCaseCharging = result.case.isCharging
-            PodParams(
-                result.case.level,
-                result.case.isCharging,
-                true,
-                0
-            )
-        } else {
-            PodParams(
-                lastKnownCaseBattery,
-                lastKnownCaseCharging,
-                false,
-                0
-            )
-        }
+        val case: PodParams? = null
 
-        Log.v(TAG, "batt left ${left.battery} right ${right.battery} case ${case.battery}")
+        Log.v(TAG, "batt left ${left.battery} right ${right.battery}")
 
         val shouldShowToast = !mShowedConnectedToast
         if (shouldShowToast) {
@@ -1053,13 +1037,6 @@ object RfcommController {
             return
         }
 
-        BaseusPackets.parseCaseBattery(upper)?.let { (caseLvl, caseChg) ->
-            lastBaseusCaseBattery = caseLvl
-            lastBaseusCaseCharging = caseChg
-            dispatchBaseusBattery()
-            return
-        }
-
         BaseusPackets.parseBooleanQuery(upper, "AA23")?.let { enabled ->
             lastGameModeStatusUpdateMs = SystemClock.elapsedRealtime()
             currentGameMode = enabled
@@ -1107,12 +1084,6 @@ object RfcommController {
             return
         }
 
-        BaseusPackets.parseAncMode(upper)?.let { ancMode ->
-            currentAnc = ancMode
-            changeUIAncStatus(ancMode)
-            return
-        }
-
         if (upper.startsWith("AA19")) {
             Log.i(TAG, "Baseus firmware version response: $upper")
         }
@@ -1121,13 +1092,12 @@ object RfcommController {
     private fun dispatchBaseusBattery() {
         val left = lastBaseusLeftBattery
         val right = lastBaseusRightBattery
-        val caseLvl = lastBaseusCaseBattery
-        if (left == null && right == null && caseLvl == null) return
+        if (left == null && right == null) return
         handleBatteryChanged(
             BatteryParser.BatteryResult(
                 left = left?.let { BatteryParser.BatteryInfo(it, lastBaseusLeftCharging) },
                 right = right?.let { BatteryParser.BatteryInfo(it, lastBaseusRightCharging) },
-                case = caseLvl?.let { BatteryParser.BatteryInfo(it, lastBaseusCaseCharging) },
+                case = null,
             )
         )
     }
@@ -1869,14 +1839,7 @@ object RfcommController {
     }
 
     fun cycleAnc() {
-        val cycle = if (currentCapabilities().adaptiveSupported) {
-            listOf(2, 4, 3, 1)
-        } else {
-            listOf(2, 3, 1)
-        }
-        val currentIndex = cycle.indexOf(if (currentAnc in 5..8) 2 else currentAnc)
-        val next = cycle[(currentIndex + 1).floorMod(cycle.size)]
-        setANCMode(next)
+        // Baseus Bass BC1 Lite does not support ANC / Transparency.
     }
 
     private fun currentCapabilities(): DeviceCapabilities {
@@ -1890,27 +1853,17 @@ object RfcommController {
     private fun Int.floorMod(divisor: Int): Int = ((this % divisor) + divisor) % divisor
 
     fun setANCMode(mode: Int) {
-        Log.d(TAG, "setANCMode: $mode")
-        currentAnc = mode
-        val packet = BaseusPackets.setAncMode(mode)
-        changeUIAncStatus(mode)
-        CoroutineScope(Dispatchers.IO).launch {
-            sendPacketSafe(packet, "anc control")
-            delay(350)
-            sendStatusQueryPackets(immediateReconnect = false)
-        }
+        // Baseus Bass BC1 Lite does not support ANC / Transparency.
     }
 
     fun queryBattery() {
         CoroutineScope(Dispatchers.IO).launch {
             sendPacketSafe(BaseusPackets.queryBudsBattery(), "battery query")
-            delay(80)
-            sendPacketSafe(BaseusPackets.queryCaseBattery(), "case battery query")
         }
     }
 
     /**
-     * Baseus query sequence: buds battery (BA02), case battery (BA27), game mode (BA23),
+     * Baseus BC1 Lite query sequence: buds battery (BA02), game mode (BA23),
      * EQ (BA30), spatial (BA42), dual-device (BA96), LDAC (BA74).
      */
     fun queryStatus(immediateReconnect: Boolean = true) {
@@ -1922,8 +1875,6 @@ object RfcommController {
     private suspend fun sendStatusQueryPackets(immediateReconnect: Boolean = true) {
         val reason = if (immediateReconnect) "status query" else null
         sendPacketSafe(BaseusPackets.queryBudsBattery(), reason)
-        delay(80)
-        sendPacketSafe(BaseusPackets.queryCaseBattery(), reason)
         delay(80)
         sendPacketSafe(BaseusPackets.queryGameMode(), reason)
         delay(80)

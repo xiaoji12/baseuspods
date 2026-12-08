@@ -55,10 +55,6 @@ fun SettingsPage(
                 AppearanceAction(title = stringResource(R.string.focus_notification), onClick = onOpenFocusNotification)
                 AppearanceAction(title = stringResource(R.string.island_mode), onClick = onOpenSuperIsland)
                 AppearanceAction(
-                    title = stringResource(R.string.le_audio_title),
-                    onClick = onOpenLeAudio,
-                )
-                AppearanceAction(
                     title = stringResource(R.string.settings_device_interconnection),
                     onClick = onOpenDeviceInterconnection,
                 )

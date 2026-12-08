@@ -17,6 +17,7 @@ import android.widget.TextView
 import moe.chenxy.baseuspods.R
 import moe.chenxy.baseuspods.BuildConfig
 import moe.chenxy.baseuspods.bluetooth.EarphoneAddresses
+import moe.chenxy.baseuspods.bluetooth.isOppoEarphoneName
 import moe.chenxy.baseuspods.config.ConfigManager
 import moe.chenxy.baseuspods.hook.HookContext
 import moe.chenxy.baseuspods.hook.Log
@@ -103,9 +104,6 @@ object MiLinkServiceHook : HookContext() {
             hookBluetoothDeviceResult(className, "getDeviceRunInfo") { 0 }
             hookBluetoothDeviceResult(className, "getWearStatus") { "0,0" }
             hookBluetoothDeviceResult(className, "isLeAudio") { false }
-            hookAncCommand(className, "openAnc", 2, 1)
-            hookAncCommand(className, "closeAnc", 1, 0)
-            hookAncCommand(className, "openTransparent", 3, 2)
         }
         classes.forEach { className ->
             hookStringAddressResult(className, "isMiTWS") { true }
@@ -122,7 +120,6 @@ object MiLinkServiceHook : HookContext() {
         hookBluetoothDeviceResult("com.miui.headset.runtime.AncBatteryController", "getBatteryLevelCache") { miLinkBatteryLevels() }
         hookBluetoothDeviceResult("com.miui.headset.runtime.AncBatteryController", "getHeadsetPropertyBlock") { batteryPercentForMiLink() }
         hookBluetoothDeviceResult("com.miui.headset.runtime.AncBatteryController", "getFindRingState") { miLinkFindRingState(it.address) }
-        hookAncStateBlock()
         spatialAudioHook.hookHeadsetRuntimeDisplay()
         hookHeadsetInfoNoArg("getDeviceId") { fakeDeviceId() }
         hookHeadsetInfoNoArg("component3") { fakeDeviceId() }
@@ -321,7 +318,7 @@ object MiLinkServiceHook : HookContext() {
         val address = runCatching { device.address }.getOrNull()
         if (address != null && isOppoAddress(address)) return true
         val name = runCatching { device.name ?: device.alias }.getOrNull().orEmpty()
-        val result = name.contains("oppo", ignoreCase = true)
+        val result = isOppoEarphoneName(name)
         if (result && address != null) {
             knownOppoAddresses.add(address.uppercase())
             currentAddress = address
@@ -340,14 +337,7 @@ object MiLinkServiceHook : HookContext() {
             (runCatching { callMethod(info, method) as? String }.getOrNull())?.takeIf(::isOppoAddress)
         }
 
-    private fun miLinkAncState(): Int {
-        loadState()
-        return when (currentAnc) {
-            2, 5, 6, 7, 8 -> 1
-            3 -> 2
-            else -> 0
-        }
-    }
+    private fun miLinkAncState(): Int = -1
 
     private fun oppoAncFromMiLink(mode: Int): Int {
         return when (mode) {
@@ -361,12 +351,11 @@ object MiLinkServiceHook : HookContext() {
         loadState()
         val left = batteryValue(currentBattery.left)
         val right = batteryValue(currentBattery.right)
-        val box = batteryValue(currentBattery.case)
         return listOf(
-            box,
+            -1,
             left,
             right,
-            chargingValue(currentBattery.case),
+            0,
             chargingValue(currentBattery.left),
             chargingValue(currentBattery.right)
         )

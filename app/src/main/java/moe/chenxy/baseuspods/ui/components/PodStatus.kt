@@ -74,19 +74,6 @@ fun PodStatus(
             modifier = Modifier.weight(1f),
             compact = compact
         )
-        Box(
-            modifier = Modifier
-                .width(0.5.dp)
-                .height(dividerHeight)
-                .background(dividerColor)
-        )
-        BatteryColumn(
-            label = stringResource(R.string.pod_case),
-            pod = batteryParams.case,
-            wearState = wearStatus.case,
-            modifier = Modifier.weight(1f),
-            compact = compact
-        )
     }
 }
 

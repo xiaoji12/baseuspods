@@ -31,8 +31,6 @@ class HookEntry : XposedModule() {
                     }
                 }.onFailure { Log.w(TAG, "A2DP sample rate hook unavailable", it) }
             }
-            // 蓝牙设备详情页：让 OPPO 耳机显示被 MIUI 白名单藏掉的「高清音频 / LHDC」开关。
-            "com.android.settings" -> loadHook(SettingsLhdcHook, param.defaultClassLoader, param.packageName)
             "com.milink.service" -> loadHook(MiLinkServiceHook, param.defaultClassLoader, param.packageName)
             "com.xiaomi.bluetooth" -> {
                 loadHook(MiBluetoothToastHook, param.defaultClassLoader, param.packageName)

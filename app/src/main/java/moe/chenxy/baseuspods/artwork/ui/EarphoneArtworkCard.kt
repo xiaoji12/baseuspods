@@ -100,29 +100,6 @@ internal fun EarphoneArtworkCard(
         ArtworkPreview(earphone, enabled = !busy) { slot ->
             picker.pick(address, name, slot)
         }
-
-        EarphoneFeatureLink(R.string.import_melody_images, R.string.import_melody_images_summary) {
-            if (!busy) showImport = true
-        }
-        BasicComponent(
-            title = stringResource(R.string.earphone_artwork_download),
-            summary = stringResource(when {
-                status == Status.WAITING -> R.string.earphone_artwork_waiting
-                status == Status.DOWNLOADING -> R.string.earphone_artwork_downloading
-                productId == null -> R.string.earphone_artwork_unknown_model
-                status == Status.FAILED -> R.string.earphone_artwork_download_failed
-                status == Status.DONE && hasArtwork -> R.string.earphone_artwork_download_done
-                else -> R.string.earphone_artwork_download_summary
-            }),
-            enabled = productId != null && !busy && !downloading,
-            endActions = { if (downloading) InfiniteProgressIndicator() },
-            onClick = {
-                if (productId != null) {
-                    saveFailed = false
-                    PodArtworkDownload.schedule(context, address, name, productId, color, manual = true)
-                }
-            },
-        )
         BasicComponent(
             title = stringResource(R.string.earphone_artwork_clear),
             summary = stringResource(R.string.earphone_artwork_clear_summary),

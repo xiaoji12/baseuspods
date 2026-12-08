@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Parcel
 import java.lang.reflect.Method
 import moe.chenxy.baseuspods.BuildConfig
+import moe.chenxy.baseuspods.bluetooth.isOppoEarphoneName
 import moe.chenxy.baseuspods.config.ConfigManager
 import moe.chenxy.baseuspods.pods.RfcommController
 import moe.chenxy.baseuspods.utils.miuiStrongToast.data.BatteryParams
@@ -610,7 +611,7 @@ class BluetoothUpstreamHeadsetHook : HookContext() {
         if (device == null) return false
         val address = runCatching { device.address }.getOrNull()
         val name = runCatching { device.name ?: device.alias }.getOrNull().orEmpty()
-        val result = name.contains("oppo", ignoreCase = true) || (address != null && isOppoAddress(address))
+        val result = isOppoEarphoneName(name) || (address != null && isOppoAddress(address))
         if (result && address != null) knownOppoAddresses.add(address.uppercase())
         return result
     }

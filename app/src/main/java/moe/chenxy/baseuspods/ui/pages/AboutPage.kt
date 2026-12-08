@@ -44,31 +44,24 @@ fun AboutPage(
         item {
             AppearanceCard {
                 BasicComponent(
-                    title = "OppoPods-Enhanced",
+                    title = "Baseuspods",
+                    summary = "https://github.com/xiaoji12/baseuspods",
+                    onClick = {
+                        context.openUrl("https://github.com/xiaoji12/baseuspods")
+                    }
+                )
+                BasicComponent(
+                    title = "OppoPods (Reference)",
                     summary = "https://github.com/1812z/OppoPods",
                     onClick = {
                         context.openUrl("https://github.com/1812z/OppoPods")
                     }
                 )
                 BasicComponent(
-                    title = "OppoPods",
-                    summary = "https://github.com/Leaf-lsgtky/OppoPods",
-                    onClick = {
-                        context.openUrl("https://github.com/Leaf-lsgtky/OppoPods")
-                    }
-                )
-                BasicComponent(
-                    title = "HyperPods",
+                    title = "HyperPods (Original)",
                     summary = "https://github.com/Art-Chen/HyperPods",
                     onClick = {
                         context.openUrl("https://github.com/Art-Chen/HyperPods")
-                    }
-                )
-                BasicComponent(
-                    title = "OPPOLeaConnect",
-                    summary = "https://github.com/Leaf-lsgtky/OPPOLeaConnect",
-                    onClick = {
-                        context.openUrl("https://github.com/Leaf-lsgtky/OPPOLeaConnect")
                     }
                 )
             }

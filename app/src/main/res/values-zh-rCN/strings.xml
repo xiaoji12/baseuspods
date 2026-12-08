@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">baseuspods</string>
-    <string name="app_subtitle">倍思耳机适配 HyperOS</string>
+    <string name="app_name">Baseuspods</string>
+    <string name="app_subtitle">倍思 Bass BC1 Lite 适配 HyperOS</string>
     <string name="pod_info">耳机信息</string>
-    <string name="about">关于 BaseusPods</string>
+    <string name="about">关于 Baseuspods</string>
     <string name="settings">设置</string>
     <string name="settings_miscellaneous">杂项</string>
     <string name="settings_device_interconnection">设备互联</string>
@@ -70,7 +70,7 @@
     <string name="more_click_action_summary">选择点击模块弹窗“更多”按钮时打开的位置</string>
     <string name="notification_click_module_popup">模块弹窗</string>
     <string name="click_action_system_settings">系统设置</string>
-    <string name="click_action_heytap">欢律</string>
+    <string name="click_action_heytap">倍思 App</string>
     <string name="click_action_module">模块</string>
     <string name="enabled">开启</string>
     <string name="off">关闭</string>
@@ -86,7 +86,7 @@
     <string name="pod_case">耳机盒</string>
     <string name="batt_left_pod">左</string>
     <string name="batt_right_pod">右</string>
-    <string name="waiting_for_pod">等待 OPPO 耳机连接...</string>
+    <string name="waiting_for_pod">等待倍思耳机连接...</string>
     <string name="my_devices">我的设备</string>
     <string name="my_devices_empty">没有发现耳机？点击右上角 + 号手动添加</string>
     <string name="add_earphone">添加耳机</string>

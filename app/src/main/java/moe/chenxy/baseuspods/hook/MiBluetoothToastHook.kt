@@ -162,22 +162,7 @@ object MiBluetoothToastHook : HookContext() {
 
 
                     if (showQuickActions) {
-                        val ancCycleIntent = Intent(OppoPodsAction.ACTION_CYCLE_ANC).apply {
-                            setPackage("com.android.bluetooth")
-                            setIdentifier("BTHeadset$address")
-                            putExtra("device_name", alias ?: bluetoothDevice.name ?: "")
-                        }
                         textButton {
-                            addActionInfo {
-                                val ancLabel = moduleContext.getString(R.string.cycle_anc)
-                                val ancAction = Notification.Action.Builder(
-                                    Icon.createWithResource(context, android.R.drawable.ic_lock_silent_mode),
-                                    ancLabel,
-                                    PendingIntent.getBroadcast(context, 1, ancCycleIntent, 201326592)
-                                ).build()
-                                action = createAction("key_anc_cycle", ancAction)
-                                actionTitle = ancLabel
-                            }
                             addActionInfo {
                                 val disconnectLabel = moduleContext.getString(R.string.notification_btn_disconnect)
                                 val disconnectAction = Notification.Action.Builder(

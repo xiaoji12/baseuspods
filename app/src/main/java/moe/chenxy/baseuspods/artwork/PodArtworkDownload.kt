@@ -69,17 +69,7 @@ internal object PodArtworkDownload {
         color: Int?,
         connectedAt: Long,
     ) {
-        val productId = identifyModel(context, reportedProductId, name) ?: return
-        runCatching {
-            context.sendBroadcast(Intent(ACTION_AUTO_DOWNLOAD).apply {
-                setClassName(BuildConfig.APPLICATION_ID, PodArtworkConnectionReceiver::class.java.name)
-                putExtra("address", address)
-                putExtra("device_name", name)
-                putExtra("product_id", productId)
-                putExtra("artwork_color", color ?: -1)
-                putExtra("connected_at", connectedAt)
-            })
-        }.onFailure { Log.w("OppoPods-Images", "Could not request earphone artwork", it) }
+        // Disabled: Baseus earbuds use bundled BC1 Lite artwork instead of OPPO HeyMelody CDN.
     }
 
     fun schedule(

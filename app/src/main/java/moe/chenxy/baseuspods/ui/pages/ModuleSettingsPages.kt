@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import moe.chenxy.baseuspods.R
-import moe.chenxy.baseuspods.artwork.ui.AutoArtworkDownloadPreference
 import moe.chenxy.baseuspods.config.ConfigManager
 import moe.chenxy.baseuspods.config.NotificationPopupBottom
 import moe.chenxy.baseuspods.ui.components.AppearanceAction
@@ -176,9 +175,6 @@ internal fun SuperIslandSettingsPage(
     )
     val islandShowTimingOptions = listOf(
         ConfigManager.ISLAND_SHOW_TIMING_CONNECTED to stringResource(R.string.island_show_timing_connected),
-        ConfigManager.ISLAND_SHOW_TIMING_WEARING to stringResource(R.string.island_show_timing_wearing),
-        ConfigManager.ISLAND_SHOW_TIMING_REMOVED to stringResource(R.string.island_show_timing_removed),
-        ConfigManager.ISLAND_SHOW_TIMING_IN_CASE to stringResource(R.string.island_show_timing_in_case),
     )
     val islandShowTimingItems = islandShowTimingOptions.map { (value, text) ->
         DropdownItem(
@@ -296,18 +292,11 @@ internal fun BehaviorSettingsPage(
                     onCheckedChange = onAutoGameModeChange,
                 )
                 SwitchPreference(
-                    title = stringResource(R.string.auto_switch_audio_output),
-                    summary = stringResource(R.string.auto_switch_audio_output_summary),
-                    checked = autoSwitchAudioOutput,
-                    onCheckedChange = onAutoSwitchAudioOutputChange,
-                )
-                SwitchPreference(
                     title = stringResource(R.string.force_headset_icon),
                     summary = stringResource(R.string.force_headset_icon_summary),
                     checked = forceHeadsetIcon.value,
                     onCheckedChange = onForceHeadsetIconChange,
                 )
-                AutoArtworkDownloadPreference()
             }
         }
     }

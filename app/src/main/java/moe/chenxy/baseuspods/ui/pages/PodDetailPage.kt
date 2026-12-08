@@ -299,21 +299,7 @@ private fun PodControls(
     }
 
     AppearanceCard(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp).alpha(if (connected) 1f else 0.55f)
-    ) {
-        AncSwitch(
-            enabled = connected,
-            ancStatus = ancMode,
-            onAncModeChange = onAncModeChange,
-            smartAncLevel = smartAncLevel,
-            adaptiveModeEnabled = adaptiveModeEnabled,
-            transparencyVocalEnhancement = transparencyVocalEnhancement,
-            onTransparencyVocalEnhancementChange = onTransparencyVocalEnhancementChange
-        )
-    }
-
-    AppearanceCard(
-        modifier = Modifier.padding(horizontal = 12.dp)
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
     ) {
         if (gameModeSupported) {
             SwitchPreference(

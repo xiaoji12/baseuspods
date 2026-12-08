@@ -496,16 +496,6 @@ private fun PortraitPopupBody(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        AppearanceCard(modifier = card) {
-            AncSwitch(
-                ancStatus = ancMode,
-                onAncModeChange = onAncModeChange,
-                adaptiveModeEnabled = adaptiveModeEnabled,
-                transparencyVocalEnhancement = transparencyVocalEnhancement,
-                onTransparencyVocalEnhancementChange = onTransparencyVocalEnhancementChange
-            )
-        }
         if (bottomArea != null) {
             Spacer(modifier = Modifier.height(12.dp))
             bottomArea(card)
@@ -561,17 +551,6 @@ private fun LandscapePopupBody(
                     batteryParams,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
                     compact = true
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            AppearanceCard(modifier = card) {
-                AncSwitch(
-                    ancMode,
-                    onAncModeChange = onAncModeChange,
-                    compact = true,
-                    adaptiveModeEnabled = adaptiveModeEnabled,
-                    transparencyVocalEnhancement = transparencyVocalEnhancement,
-                    onTransparencyVocalEnhancementChange = onTransparencyVocalEnhancementChange
                 )
             }
         }

@@ -4,17 +4,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-
     <queries>
         <package android:name="com.baseus.intelligent" />
         <package android:name="com.android.settings" />
     </queries>
 
     <application
-        android:name=".OppoPodsApp"
+        android:name=".ui.BaseusApp"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -22,76 +18,49 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BaseusPods">
 
-        <activity-alias
-            android:name=".LauncherActivity"
-            android:enabled="true"
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".MainActivity">
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity android:name=".MainActivity"
-            android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|mnc|colorMode|density|fontScale|fontWeightAdjustment|keyboard|layoutDirection|locale|mcc|navigation|smallestScreenSize|touchscreen|uiMode"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
             </intent-filter>
         </activity>
-        <activity android:name=".PopupActivity"
-            android:theme="@style/Theme.BaseusPods.Popup"
-            android:taskAffinity=""
+
+        <activity
+            android:name=".ui.PopupActivity"
             android:excludeFromRecents="true"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity="com.xiaoji.baseuspods.popup"
+            android:theme="@style/Theme.BaseusPods.Popup">
             <intent-filter>
-                <action android:name="chen.action.baseuspods.show_pods_ui" />
+                <action android:name="com.xiaoji.baseuspods.action.SHOW_POPUP" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".ui.popup.ConnectionPopupActivity"
-            android:theme="@style/Theme.BaseusPods.ConnectionPopup"
-            android:taskAffinity="moe.chenxy.baseuspods.connectionpopup"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:noHistory="true"
-            android:exported="true"
-            android:permission="android.permission.BLUETOOTH_PRIVILEGED" />
+
         <receiver
-            android:name=".ui.popup.ConnectionPopupReceiver"
+            android:name=".ui.ConnectionPopupReceiver"
             android:exported="true"
             android:permission="android.permission.BLUETOOTH_PRIVILEGED" />
-        <receiver
-            android:name=".artwork.PodArtworkConnectionReceiver"
-            android:exported="true"
-            android:permission="android.permission.BLUETOOTH_PRIVILEGED" />
-        <service
-            android:name=".artwork.PodArtworkDownloadService"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <provider
-            android:name=".artwork.PodImageProvider"
-            android:authorities="moe.chenxy.baseuspods.podimages"
+            android:name=".core.PodImageProvider"
+            android:authorities="com.xiaoji.baseuspods.podimages"
             android:exported="true"
             android:grantUriPermissions="false" />
-        <!-- Set as Xposed Module -->
+
         <meta-data
             android:name="xposedmodule"
             android:value="true" />
-
-        <!-- Set your Xposed Module description -->
         <meta-data
             android:name="xposeddescription"
-            android:value="Baseus Bass BC1 Lite / Baseus Earphones Support for Xiaomi HyperOS." />
-
-        <!-- The minimum Xposed version number -->
+            android:value="Baseus Bass BC1 Lite native support for Xiaomi HyperOS." />
         <meta-data
             android:name="xposedminversion"
             android:value="101" />
@@ -99,5 +68,4 @@
             android:name="xposedscope"
             android:resource="@array/xposedscope" />
     </application>
-
 </manifest>

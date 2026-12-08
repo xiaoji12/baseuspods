@@ -1,4 +1,4 @@
-# Kotlin
+# Kotlin intrinsics stripping
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {
     public static void check*(...);
     public static void throw*(...);
@@ -8,12 +8,12 @@
 -allowaccessmodification
 -overloadaggressively
 -renamesourcefileattribute SourceFile
+-keepattributes *Annotation*
 
-# Keep Xposed entry point
--keep class moe.chenxy.baseuspods.hook.HookEntry { *; }
+# Keep Xposed entry point and hook classes
+-keep class com.xiaoji.baseuspods.hook.HookEntry { *; }
+-keep class com.xiaoji.baseuspods.hook.** { *; }
 
-# Keep all hooker classes (referenced by name in Xposed framework)
--keep class moe.chenxy.baseuspods.hook.** { *; }
-
-# Keep Parcelable data classes (used in broadcast extras)
--keep class moe.chenxy.baseuspods.utils.miuiStrongToast.data.** { *; }
+# Keep Parcelable classes used across process boundaries
+-keep class com.xiaoji.baseuspods.core.BatteryParams { *; }
+-keep class com.xiaoji.baseuspods.core.PodParams { *; }

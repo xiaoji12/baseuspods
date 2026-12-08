@@ -16,12 +16,10 @@
       ],
       "function": {
         "batteryInfo": 1,
-        "highToneQuality": 1,
         "multiDevicesConnect": 1,
         "findDevice": 1,
         "equalizer": 4,
-        "spatialTypes": [0, 1],
-        "gameSoundList": [{ "type": 0 }],
+        "spatialTypes": [0, 1, 2],
         "equalizerMode": [
           { "modeType": 0, "protocolIndex": 0 },
           { "modeType": 1, "protocolIndex": 1 },

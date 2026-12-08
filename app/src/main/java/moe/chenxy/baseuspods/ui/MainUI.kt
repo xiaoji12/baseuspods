@@ -966,7 +966,7 @@ fun MainUI(
                     displayCapabilities.customEqSupported,
                 dualDeviceSupported = displayCapabilities.dualDeviceSupported,
                 onOpenEqualizer = { backStack.openScreen(Screen.Main, Screen.Equalizer) },
-                gesturesVisible = displayCapabilities.gestures.rows.isNotEmpty(),
+                gesturesVisible = true,
                 onOpenGestures = {
                     detailDeviceAddress?.let { backStack.openScreen(Screen.Main, Screen.GestureControl(it)) }
                 },

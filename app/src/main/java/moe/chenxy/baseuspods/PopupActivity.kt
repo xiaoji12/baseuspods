@@ -365,9 +365,6 @@ private fun PopupContent(window: Window, onMore: () -> Unit, onDone: () -> Unit)
                 ) { bodyModifier, spatialAudioDropdown ->
                     val bottomArea: (@Composable (Modifier) -> Unit)? = when (popupBottom) {
                         NotificationPopupBottom.None -> null
-                        NotificationPopupBottom.GameMode -> { modifier ->
-                            PopupGameMode(gameMode.value, ::setGameMode, isLandscape, modifier)
-                        }
                         NotificationPopupBottom.SpatialAudio -> when {
                             capabilities.spatialAudioSupported -> { modifier ->
                                 AppearanceCard(modifier = modifier) { spatialAudioDropdown() }

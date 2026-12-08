@@ -20,16 +20,18 @@ class DeviceCapabilitiesTest {
         DeviceModelRegistry.parse(requireNotNull(DeviceModelRegistry.findByName(entries, name)))
 
     @Test
-    fun `baseus bc1 lite resolves capabilities and aliases`() {
+    fun `baseus bc1 lite resolves exact capabilities and aliases`() {
         for (name in listOf("Baseus Bass BC1 Lite", "Bass BC1 Lite", "Baseus Bass BC1", "Baseus Bass BC1 星光版")) {
             val caps = capabilities(name)
             assertEquals("BC1LITE", caps.modelId)
+            assertTrue(caps.spatialAudioSupported)
+            assertFalse(caps.spatialSoundSwitchSupported)
             assertTrue(caps.dualDeviceSupported)
-            assertTrue(caps.hiResSupported)
             assertTrue(caps.findEarbudsSupported)
-            assertTrue(caps.gameModeSupported)
-            assertEquals(12, caps.eqPresets.size)
+            assertFalse(caps.gameModeSupported)
+            assertFalse(caps.hiResSupported)
             assertFalse(caps.adaptiveSupported)
+            assertEquals(12, caps.eqPresets.size)
         }
     }
 

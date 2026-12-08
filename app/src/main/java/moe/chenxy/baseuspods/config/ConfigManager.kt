@@ -64,7 +64,7 @@ object ConfigManager {
     const val MILINK_CARD_GAME_MODE = 0
     const val MILINK_CARD_SPATIAL_AUDIO = 1
     const val MILINK_CARD_FIND_EARBUDS = 2
-    val DEFAULT_MILINK_CARD_FEATURES = setOf(MILINK_CARD_GAME_MODE, MILINK_CARD_SPATIAL_AUDIO)
+    val DEFAULT_MILINK_CARD_FEATURES = setOf(MILINK_CARD_FIND_EARBUDS, MILINK_CARD_SPATIAL_AUDIO)
 
     private val json = Json {
         ignoreUnknownKeys = true

@@ -60,7 +60,7 @@ internal fun PopupSpatialAudioMenu(
     var bounds by remember { mutableStateOf<Rect?>(null) }
     val valueAnchor = rememberGlassPopupAnchor()
     val labels = listOf(
-        stringResource(R.string.off),
+        stringResource(R.string.spatial_audio_normal),
         stringResource(R.string.spatial_audio_fixed),
         stringResource(R.string.spatial_audio_head_tracking),
     )
@@ -85,7 +85,7 @@ internal fun PopupSpatialAudioMenu(
         content(Modifier.capture(bodyBackdrop)) {
             BasicComponent(
                 modifier = Modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
-                title = stringResource(R.string.spatial_audio),
+                title = stringResource(R.string.spatial_sound),
                 summary = stringResource(R.string.spatial_audio_summary),
                 insideMargin = AppearanceItemMargin,
                 role = Role.DropdownList,

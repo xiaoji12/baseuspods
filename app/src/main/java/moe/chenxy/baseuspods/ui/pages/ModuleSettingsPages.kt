@@ -76,8 +76,7 @@ internal fun FocusNotificationSettingsPage(
     val opensModulePopup = notificationClickAction.value == ConfigManager.NOTIFICATION_CLICK_MODULE_POPUP
     val popupBottomOptions = listOf(
         stringResource(R.string.notification_popup_bottom_none),
-        stringResource(R.string.game_mode),
-        stringResource(if (useSpatialSoundLabel) R.string.spatial_sound else R.string.spatial_audio),
+        stringResource(R.string.spatial_sound),
     )
 
     AppearancePage(title = stringResource(R.string.focus_notification), onBack = onBack) {
@@ -226,9 +225,8 @@ internal fun DeviceInterconnectionSettingsPage(
     onBack: () -> Unit,
 ) {
     val milinkCardFeatureOptions = listOf(
-        ConfigManager.MILINK_CARD_GAME_MODE to stringResource(R.string.game_mode),
         ConfigManager.MILINK_CARD_FIND_EARBUDS to stringResource(R.string.find_earbuds),
-        ConfigManager.MILINK_CARD_SPATIAL_AUDIO to stringResource(R.string.spatial_audio),
+        ConfigManager.MILINK_CARD_SPATIAL_AUDIO to stringResource(R.string.spatial_sound),
     )
     val milinkCardFeatureItems = milinkCardFeatureOptions.map { (value, text) ->
         DropdownItem(
@@ -286,11 +284,6 @@ internal fun BehaviorSettingsPage(
     AppearancePage(title = stringResource(R.string.settings_behavior), onBack = onBack) {
         item {
             AppearanceCard {
-                SwitchPreference(
-                    title = stringResource(R.string.auto_game_mode),
-                    checked = autoGameMode.value,
-                    onCheckedChange = onAutoGameModeChange,
-                )
                 SwitchPreference(
                     title = stringResource(R.string.force_headset_icon),
                     summary = stringResource(R.string.force_headset_icon_summary),

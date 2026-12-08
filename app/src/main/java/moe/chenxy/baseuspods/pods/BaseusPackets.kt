@@ -24,6 +24,25 @@ object BaseusPackets {
     fun queryLdac(): ByteArray = BaseusPacketFramer.encode("BA74")
     fun queryDualDevice(): ByteArray = BaseusPacketFramer.encode("BA96")
 
+    /**
+     * Gesture type codes from Baseus `GestureBleManager`:
+     * 0x00 = double tap, 0x01 = long press, 0x02 = triple tap, 0x03 = single tap.
+     */
+    fun queryGesture(gestureType: Int): ByteArray =
+        BaseusPacketFramer.encode(String.format(Locale.ROOT, "BA21%02X", gestureType and 0xFF))
+
+    /**
+     * Sets left and/or right gesture action (`null` = `FF`, keep unchanged).
+     * Action codes: 0x00=None, 0x01=Play/Pause, 0x02=Prev, 0x03=Next,
+     * 0x04=Voice Assistant, 0x0B=Vol+, 0x0C=Vol-.
+     */
+    fun setGesture(gestureType: Int, leftAction: Int?, rightAction: Int?): ByteArray {
+        val t = String.format(Locale.ROOT, "%02X", gestureType and 0xFF)
+        val l = if (leftAction != null) String.format(Locale.ROOT, "%02X", leftAction and 0xFF) else "FF"
+        val r = if (rightAction != null) String.format(Locale.ROOT, "%02X", rightAction and 0xFF) else "FF"
+        return BaseusPacketFramer.encode("BA22$t$l$r")
+    }
+
     // --- Setters ---
     fun setGameMode(enabled: Boolean): ByteArray =
         BaseusPacketFramer.encode(if (enabled) "BA2401" else "BA2400")
@@ -154,6 +173,22 @@ object BaseusPackets {
         val upper = aaHex.uppercase(Locale.ROOT)
         if (!upper.startsWith("AA42") || upper.length < 6) return null
         return upper.substring(4, 6).toIntOrNull(16)
+    }
+
+    data class GestureState(
+        val gestureType: Int,
+        val leftAction: Int,
+        val rightAction: Int,
+    )
+
+    /** Parses `AA21<type:2hex><left:2hex><right:2hex>`. */
+    fun parseGesture(aaHex: String): GestureState? {
+        val upper = aaHex.uppercase(Locale.ROOT)
+        if (!upper.startsWith("AA21") || upper.length < 10) return null
+        val type = upper.substring(4, 6).toIntOrNull(16) ?: return null
+        val left = upper.substring(6, 8).toIntOrNull(16) ?: return null
+        val right = upper.substring(8, 10).toIntOrNull(16) ?: return null
+        return GestureState(type, left, right)
     }
 
     fun parseAncMode(aaHex: String): Int? {

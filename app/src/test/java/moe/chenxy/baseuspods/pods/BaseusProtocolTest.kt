@@ -36,6 +36,34 @@ class BaseusProtocolTest {
     }
 
     @Test
+    fun encodeSpatialAudioAndGestureFrames() {
+        val cinema = BaseusPackets.setSpatialAudio(2)
+        // 78 9C 00 0B 02 03 02 43 02 <CRC16:2>
+        assertEquals(11, cinema.size)
+        assertEquals(0x03.toByte(), cinema[5])
+        assertEquals(0x43.toByte(), cinema[7])
+        assertEquals(0x02.toByte(), cinema[8])
+
+        val queryDouble = BaseusPackets.queryGesture(0x00)
+        // 78 9C 00 0B 02 01 02 21 00 <CRC16:2>
+        assertEquals(0x01.toByte(), queryDouble[5])
+        assertEquals(0x21.toByte(), queryDouble[7])
+        assertEquals(0x00.toByte(), queryDouble[8])
+
+        val setSingleLeft = BaseusPackets.setGesture(0x03, 0x01, 0xFF)
+        assertEquals(0x03.toByte(), setSingleLeft[5])
+        assertEquals(0x22.toByte(), setSingleLeft[7])
+        assertEquals(0x03.toByte(), setSingleLeft[8])
+        assertEquals(0x01.toByte(), setSingleLeft[9])
+        assertEquals(0xFF.toByte(), setSingleLeft[10])
+
+        val parsed = BaseusPackets.parseGesture("AA21000103")!!
+        assertEquals(0x00, parsed.gestureType)
+        assertEquals(0x01, parsed.leftAction)
+        assertEquals(0x03, parsed.rightAction)
+    }
+
+    @Test
     fun framerUnpacksMultiTlvResponseAcrossChunks() {
         // Build a synthetic 78 9C response containing AA02 (5A006401 -> L=90%, R=100%) and AA27 (50 -> Case=80%)
         val tlv1 = byteArrayOf(0x05, 0x02, 0x5A, 0x00, 0x64, 0x01)

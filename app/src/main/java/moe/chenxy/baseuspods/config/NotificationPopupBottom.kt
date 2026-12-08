@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 
 internal enum class NotificationPopupBottom {
     None,
-    GameMode,
     SpatialAudio;
 
     fun save(prefs: SharedPreferences) {
@@ -16,7 +15,7 @@ internal enum class NotificationPopupBottom {
 
         fun load(prefs: SharedPreferences): NotificationPopupBottom {
             val saved = prefs.getString(PREF_KEY, null)
-            return entries.firstOrNull { it.name == saved } ?: GameMode
+            return entries.firstOrNull { it.name == saved } ?: SpatialAudio
         }
     }
 }

@@ -1077,10 +1077,18 @@ object RfcommController {
         }
 
         BaseusPackets.parseSpatialAudio(upper)?.let { mode ->
-            val mapped = if (mode == 0) SpatialAudioMode.OFF else SpatialAudioMode.FIXED
-            session.supportsSpatialType.value = false
+            val mapped = mode.coerceIn(SpatialAudioMode.OFF, SpatialAudioMode.HEAD_TRACKING)
+            session.supportsSpatialType.value = true
             currentSpatialAudioMode = mapped
             changeUISpatialAudioStatus(mapped)
+            return
+        }
+
+        if (upper.startsWith("AA21") || upper.startsWith("AA22")) {
+            sendAppStatusBroadcast(OppoPodsAction.ACTION_PODS_GESTURE_REPORT) {
+                if (::mDevice.isInitialized) putExtra("address", mDevice.address)
+                putExtra("baseus_gesture", upper)
+            }
             return
         }
 
@@ -1482,30 +1490,24 @@ object RfcommController {
         if (currentConnectionState() != "connected" || !::mDevice.isInitialized ||
             !mDevice.address.equals(intent.getStringExtra("address"), ignoreCase = true)
         ) return
-        val capability = currentCapabilities().gestures
-        if (capability.rows.isEmpty()) return
-        val side = intent.getIntExtra("side", 0)
         val packets = when (intent.getStringExtra("command")) {
-            "query" -> buildList {
-                if (capability.rows.any { it.functions.isNotEmpty() }) add(GestureProtocol.queryFunctions())
-                if (capability.noiseModes.isNotEmpty()) {
-                    add(GestureProtocol.queryCycle(capability.cycleType(1)))
-                    if (!capability.sharedCycle) add(GestureProtocol.queryCycle(capability.cycleType(2)))
+            "query" -> listOf(
+                BaseusPackets.queryGesture(0x03), // single tap
+                BaseusPackets.queryGesture(0x00), // double tap
+                BaseusPackets.queryGesture(0x02), // triple tap
+                BaseusPackets.queryGesture(0x01), // long press
+            )
+            "baseus_set" -> {
+                val gestureType = intent.getIntExtra("gesture_type", -1)
+                val side = intent.getIntExtra("side", 0)
+                val action = intent.getIntExtra("action", -1)
+                if (gestureType !in 0..3 || side !in 1..2 || action < 0) return
+                val setPacket = if (side == 1) {
+                    BaseusPackets.setGesture(gestureType, leftAction = action, rightAction = null)
+                } else {
+                    BaseusPackets.setGesture(gestureType, leftAction = null, rightAction = action)
                 }
-            }
-            "function" -> {
-                val action = intent.getIntExtra("action", 0)
-                val isCall = intent.getBooleanExtra("call", false)
-                val function = intent.getIntExtra("function", -1)
-                val row = capability.rows.firstOrNull { it.action == action && it.isCall == isCall } ?: return
-                if (side !in 1..2 || function !in row.functions) return
-                listOf(GestureProtocol.setFunction(row, side, function), GestureProtocol.queryFunctions())
-            }
-            "cycle" -> {
-                val mask = intent.getIntExtra("mask", 0)
-                if (side !in 1..2 || !capability.supportsCycle(mask)) return
-                val type = capability.cycleType(side)
-                listOf(GestureProtocol.setCycle(type, mask), GestureProtocol.queryCycle(type))
+                listOf(setPacket, BaseusPackets.queryGesture(gestureType))
             }
             else -> return
         }
@@ -1513,7 +1515,7 @@ object RfcommController {
         val isWrite = intent.getStringExtra("command") != "query"
         CoroutineScope(Dispatchers.IO).launch {
             packets.forEachIndexed { index, packet ->
-                if (index > 0) delay(if (isWrite) 250L else 50L)
+                if (index > 0) delay(if (isWrite) 220L else 80L)
                 sendPacketSafe(packet, expectedSocket = activeSocket)
             }
         }
@@ -1667,42 +1669,19 @@ object RfcommController {
     }
 
     fun setSpatialAudioMode(mode: Int) {
-        val normalizedMode = mode.coerceIn(SpatialAudioMode.OFF, SpatialAudioMode.HEAD_TRACKING)
+        val effectiveMode = mode.coerceIn(SpatialAudioMode.OFF, SpatialAudioMode.HEAD_TRACKING)
         val session = spatialAudioSession ?: run {
             reconnectNowForRequest("spatial audio control")
             changeUISpatialAudioStatus(currentSpatialAudioMode)
             return
         }
         CoroutineScope(Dispatchers.IO).launch {
-            val supportsSpatialType = withTimeoutOrNull(SPATIAL_HANDSHAKE_WAIT_MS) {
-                session.supportsSpatialType.filterNotNull().first()
-            } == true
             if (socket !== session.socket) return@launch
-            val capabilities = currentCapabilities()
-            val effectiveMode = SpatialAudioMode.forControl(
-                normalizedMode, supportsSpatialType, capabilities.spatialAudioSupported,
-            )
-            val packet = BaseusPackets.setSpatialAudio(
-                if (effectiveMode == SpatialAudioMode.OFF) 0 else 1
-            )
-            Log.i(TAG, "setSpatialAudioMode: requested=$normalizedMode effective=$effectiveMode")
+            val packet = BaseusPackets.setSpatialAudio(effectiveMode)
+            Log.i(TAG, "setSpatialAudioMode: effective=$effectiveMode")
             currentSpatialAudioMode = effectiveMode
             changeUISpatialAudioStatus(effectiveMode)
-            // Models with the spatial/Hi-Res mutex drop Hi-Res when spatial audio is enabled.
-            val dropHiRes = effectiveMode != SpatialAudioMode.OFF && capabilities.spatialHiResMutex && currentHiRes
-            if (dropHiRes) {
-                currentHiRes = false
-                changeUIHiResStatus(false)
-            }
-            sendPacketSafe(packet, expectedSocket = session.socket)
-            if (dropHiRes) {
-                delay(150)
-                if (socket === session.socket && currentSpatialAudioMode != SpatialAudioMode.OFF) {
-                    writeHiRes(false, session.socket)
-                    delay(350)
-                }
-                if (socket === session.socket) queryHiRes(force = true, expectedSocket = session.socket)
-            }
+            sendPacketSafe(packet, "spatial audio control", expectedSocket = session.socket)
         }
     }
 
@@ -1876,15 +1855,11 @@ object RfcommController {
         val reason = if (immediateReconnect) "status query" else null
         sendPacketSafe(BaseusPackets.queryBudsBattery(), reason)
         delay(80)
-        sendPacketSafe(BaseusPackets.queryGameMode(), reason)
+        sendPacketSafe(BaseusPackets.querySpatialAudio(), reason)
         delay(80)
         sendPacketSafe(BaseusPackets.queryEqPreset(), reason)
         delay(80)
-        sendPacketSafe(BaseusPackets.querySpatialAudio(), reason)
-        delay(80)
         sendPacketSafe(BaseusPackets.queryDualDevice(), reason)
-        delay(80)
-        queryHiRes(force = true)
     }
 
     fun disconnectAudio(context: Context, device: BluetoothDevice?) {
